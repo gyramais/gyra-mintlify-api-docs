@@ -1,0 +1,243 @@
+---
+title: Registrar resultados em lote (v2)
+description: Informe o que aconteceu depois da aprovação, linha a linha. Chave ambígua devolve os candidatos e não grava essa linha.
+icon: "clipboard-check"
+surface: api
+domain: relatorio
+audience: integrador
+lang: tecnica
+---
+
+O resultado é o que aconteceu com uma análise que você aprovou: fechou e está em dia, fechou e atrasou, ou não fechou. Esta rota grava esses fatos em lote.
+
+<Info>
+  **Resumo:** `POST /v2/outcomes/bulk` recebe uma lista. Cada linha casa, fica ambígua (com os candidatos), não acha decisão ou é inválida. A plataforma nunca escolhe sozinha no caso ambíguo, e uma linha com problema não impede as outras.
+</Info>
+
+<Note>
+  A organização precisa ter Resultados ligado. Sem isso, a rota responde `404`, como se não existisse. O mesmo `404` vale para recurso de outra organização.
+</Note>
+
+### Quando usar
+
+Use esta rota para devolver, a partir do seu sistema, o desfecho de análises já decididas. Um envio pode misturar várias decisões. Para acompanhar a decisão da análise em si (`APPROVED`, `REJECTED`, `PENDING`), continue em [`GET /v2/report/{id}`](/api-reference/report-v2/get-v2report). Esta rota não muda essa decisão.
+
+Grave o `externalId` na [criação do relatório](/api-reference/report-v2/post-v2report). Ele é a chave que evita ambiguidade quando o mesmo documento tem mais de uma análise.
+
+### Autenticação
+
+Bearer JWT no header `Authorization`. A credencial precisa da permissão de registrar resultados. A organização sai do token. Um `organizationId` no corpo é ignorado.
+
+### Corpo da requisição
+
+```http
+POST /v2/outcomes/bulk
+```
+
+| Campo | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `items` | `array` | sim | Linhas do lote. A ordem da resposta segue a ordem daqui. |
+| `items[].kind` | `string` | sim | `ON_TIME` (em dia), `LATE` (atrasou) ou `NOT_OPERATED` (não fechou). |
+| `items[].at` | `string` | sim | Data do fato, `AAAA-MM-DD`. É o dia em que aconteceu, não o dia do envio. |
+| `items[].externalId` | `string` | âncora | O identificador que você mandou em `POST /v2/report`. |
+| `items[].reportId` | `string` | âncora | ID do relatório. |
+| `items[].document` | `string` | âncora | CPF ou CNPJ, com ou sem máscara. Sozinho, casa com qualquer decisão aprovada vigente desse documento. |
+| `items[].decidedAt` | `string` | não | Data da decisão, `AAAA-MM-DD`. Restringe as âncoras da linha às decisões desse dia. Sozinha não é âncora. |
+| `items[].clientItemId` | `string` | não | Identificador da linha no seu sistema. Volta igual na resposta. |
+| `items[].lateDetail` | `string` | não | Só com `LATE`: `STILL_LATE`, `SETTLED_AFTER_LATE`, `RENEGOTIATED` ou `LOSS`. Exige `daysPastDue`. |
+| `items[].daysPastDue` | `integer` | não | Só com `LATE`. Dias de atraso, de 0 a 9999. |
+| `items[].installments` | `array` | não | Só com `LATE`. Parcelas em atraso. Cada uma precisa de `number` (1 a 999) ou `title`, e aceita `dueDate`, `daysPastDue` e `amountCents`. |
+
+Cada linha precisa de pelo menos uma âncora: `externalId`, `reportId` ou `document`. Sem âncora, a linha é inválida. Use `document` com `decidedAt` quando o documento tiver mais de uma análise aprovada.
+
+Se a linha trouxer mais de uma âncora, a decisão precisa bater com todas. `externalId` que não existe na sua organização não cai para a busca por documento: a linha fica sem decisão. A plataforma não escolhe outra análise no seu lugar.
+
+O fato é sempre da decisão inteira. O detalhe do atraso (`lateDetail`, `daysPastDue` e `installments`) só vale com `LATE`: em `ON_TIME` ou `NOT_OPERATED`, a linha volta `INVALID`. Campo que a API não reconhece (nem nesta tabela, nem na lista de reservados abaixo) é descartado sem aviso, e a linha grava sem ele.
+
+#### Campos reservados
+
+Estes nomes são usados pela própria plataforma (tela de resultados e agente). A API os aceita, valida e usa, então não os envie com outro sentido. Valor fora do formato deixa a linha `INVALID`.
+
+| Campo | O que a plataforma faz com ele |
+|---|---|
+| `items[].chip` | Sinônimo de `kind`, com os mesmos valores. Se vier junto com `kind` e for diferente, a linha volta `INVALID`. |
+| `items[].proposalId` | ID de proposta (24 caracteres hexadecimais). Conta como âncora e restringe a busca à decisão dessa proposta. |
+| `items[].outcomeId` | ID da decisão, o mesmo que volta em `MATCHED` e em `candidates`. Conta como âncora. |
+| `items[].decisionKey` | Chave da decisão, a mesma que volta em `candidates` (até 200 caracteres). Conta como âncora. |
+| `items[].idempotencyKey` | Chave de idempotência da linha (até 64 caracteres: letras, números, `.`, `_`, `:` e `-`). Não é âncora. |
+| `items[].note` | Observação em texto, até 500 caracteres. Valor que não é texto deixa a linha `INVALID`. |
+| `items[].expected` | Estado que quem envia viu antes de responder (`labelRevision` e `answer` obrigatórios). Se a decisão mudou desde então, nada é gravado e a chamada inteira responde `409`. |
+
+| `kind` | O que você está dizendo | O que entra no resultado de pagamento |
+|---|---|---|
+| `ON_TIME` | Fechou e está em dia. | Sim. |
+| `LATE` | Fechou e atrasou. | Sim. |
+| `NOT_OPERATED` | Não fechou. | Não. Conta só no funil de decisões. Não é inadimplência. |
+
+Não existe operação para marcar todas as análises em dia. Cada `ON_TIME` vale para a linha que você enviou.
+
+```json
+{
+  "items": [
+    {
+      "externalId": "pedido-8841",
+      "kind": "ON_TIME",
+      "at": "2026-10-15"
+    },
+    {
+      "document": "11222333000181",
+      "decidedAt": "2026-09-11",
+      "kind": "LATE",
+      "at": "2026-10-20",
+      "installments": [{ "number": 2 }]
+    }
+  ]
+}
+```
+
+### Resposta linha a linha
+
+Um corpo válido responde `200`, mesmo quando alguma linha não grava. Leia `items` na resposta: uma linha por linha enviada, na mesma ordem. O `index` é a posição em `items`, começando em zero, e `clientItemId` volta quando você mandou. Toda linha traz `message`, com o motivo em texto.
+
+| `status` | O que aconteceu |
+|---|---|
+| `MATCHED` | A linha casou com uma decisão e o evento foi gravado, ou já era a resposta vigente. |
+| `AMBIGUOUS` | Mais de uma decisão casa. Nada é gravado nessa linha. `candidates` traz as opções. |
+| `NO_DECISION` | Nenhuma decisão aprovada da sua organização casa com a âncora. |
+| `INVALID` | A linha em si não serve (âncora ausente, data impossível, `kind` fora da lista, detalhe de atraso fora de `LATE`). `message` diz o motivo. |
+
+`MATCHED` devolve `outcomeId` da decisão encontrada, `eventId` do evento vigente e a revisão da decisão em `revision` (o mesmo número vem em `labelRevision` e `outcomeRevision`). Repetir a mesma linha volta `MATCHED` com o mesmo `outcomeId` e o mesmo `eventId`, não cria outro evento e não troca o evento vigente.
+
+<RequestExample>
+
+```bash cURL
+curl --request POST 'https://gyra-core.gyramais.com.br/v2/outcomes/bulk' \
+  --header "Authorization: Bearer $GYRA_TOKEN" \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "items": [
+      {
+        "externalId": "pedido-8841",
+        "kind": "ON_TIME",
+        "at": "2026-10-15"
+      }
+    ]
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200 com linha casada
+{
+  "items": [
+    {
+      "index": 0,
+      "status": "MATCHED",
+      "message": "Resultado registrado.",
+      "outcomeId": "6612a7f30000000000000021",
+      "eventId": "6612a7f30000000000000051",
+      "labelRevision": 1,
+      "outcomeRevision": 1,
+      "revision": 1
+    }
+  ]
+}
+```
+
+</ResponseExample>
+
+### Caso ambíguo
+
+Documento e data da decisão, sozinhos, podem cair em mais de uma análise aprovada. O caso típico é o mesmo documento com duas decisões na mesma data, quando a linha não traz `externalId` nem `reportId`.
+
+A linha ambígua **não grava**. A resposta lista os candidatos para você escolher. As outras linhas do mesmo lote seguem o caminho normal: as que casam são gravadas.
+
+Reenvie só a linha ambígua com `reportId` ou `externalId` de um dos candidatos. Não reenvie o lote inteiro se as outras linhas já voltaram `MATCHED`: repetir a resposta que já é a vigente não duplica o evento.
+
+O lote de duas linhas mostrado acima volta com a primeira casada e a segunda ambígua. `candidates` traz até 10 opções, cada uma com `outcomeId`, `decisionKey`, `document`, `reportId` e `decidedAt` (data e hora da decisão, em UTC). `externalId` e `proposalId` só aparecem quando a decisão tem esses campos:
+
+```json
+{
+  "items": [
+    {
+      "index": 0,
+      "status": "MATCHED",
+      "message": "Resultado registrado.",
+      "outcomeId": "6612a7f30000000000000021",
+      "eventId": "6612a7f30000000000000051",
+      "labelRevision": 1,
+      "outcomeRevision": 1,
+      "revision": 1
+    },
+    {
+      "index": 1,
+      "status": "AMBIGUOUS",
+      "message": "A chave informada combina com mais de uma decisão. Escolha um candidato.",
+      "candidates": [
+        {
+          "outcomeId": "6612a7f30000000000000061",
+          "decisionKey": "report:6612a7f30000000000000031:2026-09-11T14:02:00.000Z",
+          "document": "11222333000181",
+          "externalId": "pedido-9100",
+          "reportId": "6612a7f30000000000000031",
+          "decidedAt": "2026-09-11T14:02:00.000Z"
+        },
+        {
+          "outcomeId": "6612a7f30000000000000062",
+          "decisionKey": "report:6612a7f30000000000000032:2026-09-11T16:40:00.000Z",
+          "document": "11222333000181",
+          "reportId": "6612a7f30000000000000032",
+          "decidedAt": "2026-09-11T16:40:00.000Z"
+        }
+      ]
+    }
+  ]
+}
+```
+
+<Warning>
+  A plataforma não escolhe um candidato. Sem uma nova chamada com âncora única, essa linha continua sem resultado.
+</Warning>
+
+### Correção
+
+Não existe rota para editar um evento já gravado. Corrigir é gravar um evento novo, na mesma âncora. A data `at` é o dia em que o fato aconteceu.
+
+O evento anterior permanece no histórico. A resposta que vale é a do evento mais recente, e cada evento sobe a revisão da decisão em 1. Corrigir um "não fechou" para `ON_TIME` ou `LATE` devolve a decisão ao resultado de pagamento. Corrigir para `NOT_OPERATED` tira a decisão desse resultado e deixa o fato só no funil.
+
+Mandar a resposta que já é a vigente (mesmo `kind`, mesmo detalhe de atraso, mesma data `at`) não grava outro evento. A chamada volta `MATCHED` com o mesmo `outcomeId` e a revisão atual. É isso que torna seguro repetir um pedido que falhou no meio: repetido duas vezes, ele grava um evento só.
+
+Voltar a um desfecho anterior corrige, mesmo com a mesma data do fato. Se você gravou `ON_TIME` em 15/10 (revisão 1), depois `LATE` em 15/10 (revisão 2), e manda de novo o `ON_TIME` de 15/10, a terceira chamada grava um evento novo (revisão 3) e o `ON_TIME` passa a ser o vigente. O que decide se grava é a resposta vigente no momento da chamada, não o histórico. Não existe operação para reativar um evento antigo: a volta é sempre um evento novo.
+
+Não altere `at` só para forçar um evento. Use sempre o dia real do fato: a correção entra do mesmo jeito, e mudar a data registraria o dia errado.
+
+```json
+{
+  "items": [
+    {
+      "reportId": "6612a7f30000000000000041",
+      "kind": "ON_TIME",
+      "at": "2026-10-20"
+    }
+  ]
+}
+```
+
+Essa chamada grava em dia, com o fato em 20/10, depois de um `LATE` já gravado na parcela 2. O atraso anterior continua no histórico e o `ON_TIME` passa a valer. Mandar de novo o mesmo corpo não grava outro evento.
+
+### Erros do lote
+
+Estes códigos são da chamada inteira. O desfecho de cada linha vai em `items`, com `200`.
+
+| Código | Quando |
+|---|---|
+| `200` | O corpo é um lote válido. Vale também quando toda linha veio `AMBIGUOUS`, `NO_DECISION` ou `INVALID`. |
+| `400` | `items` ausente, vazio, fora de uma lista ou com mais de 200 linhas. A mensagem de validação vem em `message`. |
+| `401` | `"Token de acesso inválido."` Token ausente ou expirado. |
+| `403` | `"Você não tem permissão para acessar este recurso."` A credencial não registra resultados. |
+| `404` | `"Recurso não encontrado."` Resultados não está ligado na organização, ou o endereço não existe para ela. |
+| `409` | `"O resultado mudou desde a confirmação. Nada foi gravado."` Só com o campo reservado `expected`: a decisão mudou depois do estado informado. O corpo traz `items` com o status de cada linha. |
+
+Não repita um `404`: é configuração da conta ou rota inexistente, não uma falha transitória. Linha ambígua também não se resolve repetindo o mesmo corpo. Reenvie com `reportId` ou `externalId`.
