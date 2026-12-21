@@ -38,9 +38,19 @@ test('page describes the bulk contract, the ambiguous case, and correction', () 
   assert.match(page, /repetido duas vezes, ele grava um evento só/);
 });
 
+test('bulk page matches the gyra-core contract (items, installments only on LATE)', () => {
+  // GYR-2064: o core responde `items`, sem `matchedBy`, e descarta campo fora do DTO.
+  assert.equal(page.includes('"results"'), false);
+  assert.equal(page.includes('matchedBy'), false);
+  assert.equal(/"installment"\s*:/.test(page), false);
+  assert.match(page, /"items": \[/);
+  assert.match(page, /`items\[\]\.installments`/);
+});
+
 test('report create documents externalId as the stable anchor', () => {
   assert.match(reportCreate, /`externalId`/);
   assert.match(reportCreate, /post-v2-outcomes-bulk/);
+  assert.match(reportCreate, /\| `409` \|/);
 });
 
 test('changelog points at the outcomes route', () => {

@@ -37,6 +37,8 @@ O documento precisa combinar com a política: CNPJ numa política de CNPJ, CPF n
 
 `externalId` é opcional e, quando vem, precisa ser único na organização. Guarde o mesmo valor para informar o resultado depois, em [`POST /v2/outcomes/bulk`](/api-reference/report-v2/post-v2-outcomes-bulk). Sem ele, documento e data da decisão podem casar com mais de uma análise, e essa linha volta ambígua, sem gravar.
 
+Repetir o `POST` com um `externalId` já usado pelo mesmo documento devolve o relatório que já existe, sem criar outro. Se o `externalId` já for de um relatório de outro documento, a resposta é `409` e nenhum relatório é criado.
+
 ### Mesmo documento, mesma política, mesmo dia
 
 Um relatório é identificado por **documento, política, versão da política e dia**. Repetir o `POST` com essa mesma combinação no mesmo dia não cria um segundo relatório:
@@ -159,5 +161,6 @@ relatorio = resposta.json()
 | `400` | `"Esta política é de esteira: rode a esteira que a usa."` | A política é de esteira e não roda sozinha. |
 | `401` | `"Token de acesso inválido."` | Token ausente ou expirado. |
 | `403` | `"Você não tem permissão para acessar este recurso."` | A credencial não tem a permissão de criar relatórios pela API. |
+| `409` | `"Identificador externo já está em uso nesta organização por outro documento."` | O `externalId` já é de um relatório de outro documento na sua organização. Nenhum relatório é criado. Mande outro `externalId`. |
 | `422` | `"The provided document does not match the selected policy"` | Tipo de documento diferente do da política. |
 | `503` | `"Não foi possível iniciar a análise do relatório. Tente novamente em alguns instantes."` | O relatório foi criado, mas a análise não foi enfileirada. Use o `reportId` do corpo. |

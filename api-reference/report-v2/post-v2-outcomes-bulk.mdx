@@ -41,16 +41,18 @@ POST /v2/outcomes/bulk
 | `items[].at` | `string` | sim | Data do fato, `AAAA-MM-DD`. É o dia em que aconteceu, não o dia do envio. |
 | `items[].externalId` | `string` | âncora | O identificador que você mandou em `POST /v2/report`. |
 | `items[].reportId` | `string` | âncora | ID do relatório. |
-| `items[].document` | `string` | âncora | CPF ou CNPJ, com ou sem máscara. Só vale junto com `decidedAt`. |
-| `items[].decidedAt` | `string` | âncora | Data da decisão, `AAAA-MM-DD`. Só vale junto com `document`. |
-| `items[].installment` | `integer` | não | Número da parcela, quando o fato é de uma parcela. |
-| `items[].title` | `string` | não | Título da cobrança, quando não há número de parcela. |
+| `items[].document` | `string` | âncora | CPF ou CNPJ, com ou sem máscara. Sozinho, casa com qualquer decisão aprovada vigente desse documento. |
+| `items[].decidedAt` | `string` | não | Data da decisão, `AAAA-MM-DD`. Restringe as âncoras da linha às decisões desse dia. Sozinha não é âncora. |
+| `items[].clientItemId` | `string` | não | Identificador da linha no seu sistema. Volta igual na resposta. |
+| `items[].lateDetail` | `string` | não | Só com `LATE`: `STILL_LATE`, `SETTLED_AFTER_LATE`, `RENEGOTIATED` ou `LOSS`. Exige `daysPastDue`. |
+| `items[].daysPastDue` | `integer` | não | Só com `LATE`. Dias de atraso, de 0 a 9999. |
+| `items[].installments` | `array` | não | Só com `LATE`. Parcelas em atraso. Cada uma precisa de `number` (1 a 999) ou `title`, e aceita `dueDate`, `daysPastDue` e `amountCents`. |
 
-Cada linha precisa de pelo menos uma âncora: `externalId`, ou `reportId`, ou o par `document` + `decidedAt`. Sem âncora, a linha é inválida.
+Cada linha precisa de pelo menos uma âncora: `externalId`, `reportId` ou `document`. Sem âncora, a linha é inválida. Use `document` com `decidedAt` quando o documento tiver mais de uma análise aprovada.
 
 Se a linha trouxer mais de uma âncora, a decisão precisa bater com todas. `externalId` que não existe na sua organização não cai para a busca por documento: a linha fica sem decisão. A plataforma não escolhe outra análise no seu lugar.
 
-`installment` e `title` são opcionais. Mande um dos dois quando o fato for de uma cobrança específica. Sem os dois, o fato é da decisão inteira, que é o caso dos três desfechos abaixo.
+O fato é sempre da decisão inteira. O detalhe do atraso (`lateDetail`, `daysPastDue` e `installments`) só vale com `LATE`: em `ON_TIME` ou `NOT_OPERATED`, a linha volta `INVALID`. Campo que não está nesta tabela é descartado sem aviso, e a linha grava sem ele.
 
 | `kind` | O que você está dizendo | O que entra no resultado de pagamento |
 |---|---|---|
@@ -73,7 +75,7 @@ Não existe operação para marcar todas as análises em dia. Cada `ON_TIME` val
       "decidedAt": "2026-09-11",
       "kind": "LATE",
       "at": "2026-10-20",
-      "installment": 2
+      "installments": [{ "number": 2 }]
     }
   ]
 }
@@ -81,16 +83,16 @@ Não existe operação para marcar todas as análises em dia. Cada `ON_TIME` val
 
 ### Resposta linha a linha
 
-Um corpo válido responde `200`, mesmo quando alguma linha não grava. Leia `results`. O `index` é a posição em `items`, começando em zero.
+Um corpo válido responde `200`, mesmo quando alguma linha não grava. Leia `items` na resposta: uma linha por linha enviada, na mesma ordem. O `index` é a posição em `items`, começando em zero, e `clientItemId` volta quando você mandou. Toda linha traz `message`, com o motivo em texto.
 
 | `status` | O que aconteceu |
 |---|---|
-| `MATCHED` | A linha casou com uma decisão e o evento foi gravado. `matchedBy` diz qual âncora casou: `EXTERNAL_ID`, `REPORT_ID` ou `DOCUMENT_DATE`. |
+| `MATCHED` | A linha casou com uma decisão e o evento foi gravado, ou já era a resposta vigente. |
 | `AMBIGUOUS` | Mais de uma decisão casa. Nada é gravado nessa linha. `candidates` traz as opções. |
 | `NO_DECISION` | Nenhuma decisão aprovada da sua organização casa com a âncora. |
-| `INVALID` | A linha em si não serve (âncora ausente, data impossível, `kind` fora da lista). `message` diz o motivo. |
+| `INVALID` | A linha em si não serve (âncora ausente, data impossível, `kind` fora da lista, detalhe de atraso fora de `LATE`). `message` diz o motivo. |
 
-`MATCHED` devolve `outcomeId` da decisão encontrada. Repetir a mesma linha volta `MATCHED` com o mesmo `outcomeId`, não cria outro evento e não troca o evento vigente.
+`MATCHED` devolve `outcomeId` da decisão encontrada, `eventId` do evento vigente e a revisão da decisão em `revision` (o mesmo número vem em `labelRevision` e `outcomeRevision`). Repetir a mesma linha volta `MATCHED` com o mesmo `outcomeId` e o mesmo `eventId`, não cria outro evento e não troca o evento vigente.
 
 <RequestExample>
 
@@ -115,15 +117,16 @@ curl --request POST 'https://gyra-core.gyramais.com.br/v2/outcomes/bulk' \
 
 ```json 200 com linha casada
 {
-  "results": [
+  "items": [
     {
       "index": 0,
       "status": "MATCHED",
-      "matchedBy": "EXTERNAL_ID",
+      "message": "Resultado registrado.",
       "outcomeId": "6612a7f30000000000000021",
-      "reportId": "6612a7f30000000000000011",
-      "kind": "ON_TIME",
-      "at": "2026-10-15"
+      "eventId": "6612a7f30000000000000051",
+      "labelRevision": 1,
+      "outcomeRevision": 1,
+      "revision": 1
     }
   ]
 }
@@ -139,35 +142,40 @@ A linha ambígua **não grava**. A resposta lista os candidatos para você escol
 
 Reenvie só a linha ambígua com `reportId` ou `externalId` de um dos candidatos. Não reenvie o lote inteiro se as outras linhas já voltaram `MATCHED`: repetir a resposta que já é a vigente não duplica o evento.
 
-O lote de duas linhas mostrado acima volta com a primeira casada e a segunda ambígua:
+O lote de duas linhas mostrado acima volta com a primeira casada e a segunda ambígua. `candidates` traz até 10 opções, cada uma com `outcomeId`, `decisionKey`, `document`, `reportId` e `decidedAt` (data e hora da decisão, em UTC). `externalId` e `proposalId` só aparecem quando a decisão tem esses campos:
 
 ```json
 {
-  "results": [
+  "items": [
     {
       "index": 0,
       "status": "MATCHED",
-      "matchedBy": "EXTERNAL_ID",
+      "message": "Resultado registrado.",
       "outcomeId": "6612a7f30000000000000021",
-      "reportId": "6612a7f30000000000000011",
-      "kind": "ON_TIME",
-      "at": "2026-10-15"
+      "eventId": "6612a7f30000000000000051",
+      "labelRevision": 1,
+      "outcomeRevision": 1,
+      "revision": 1
     },
     {
       "index": 1,
       "status": "AMBIGUOUS",
+      "message": "A chave informada combina com mais de uma decisão. Escolha um candidato.",
       "candidates": [
         {
-          "reportId": "6612a7f30000000000000031",
-          "externalId": "pedido-9100",
+          "outcomeId": "6612a7f30000000000000061",
+          "decisionKey": "report:6612a7f30000000000000031:2026-09-11T14:02:00.000Z",
           "document": "11222333000181",
-          "decidedAt": "2026-09-11"
+          "externalId": "pedido-9100",
+          "reportId": "6612a7f30000000000000031",
+          "decidedAt": "2026-09-11T14:02:00.000Z"
         },
         {
-          "reportId": "6612a7f30000000000000032",
-          "externalId": null,
+          "outcomeId": "6612a7f30000000000000062",
+          "decisionKey": "report:6612a7f30000000000000032:2026-09-11T16:40:00.000Z",
           "document": "11222333000181",
-          "decidedAt": "2026-09-11"
+          "reportId": "6612a7f30000000000000032",
+          "decidedAt": "2026-09-11T16:40:00.000Z"
         }
       ]
     }
@@ -185,7 +193,7 @@ Não existe rota para editar um evento já gravado. Corrigir é gravar um evento
 
 O evento anterior permanece no histórico. A resposta que vale é a do evento mais recente, e cada evento sobe a revisão da decisão em 1. Corrigir um "não fechou" para `ON_TIME` ou `LATE` devolve a decisão ao resultado de pagamento. Corrigir para `NOT_OPERATED` tira a decisão desse resultado e deixa o fato só no funil.
 
-Mandar a resposta que já é a vigente (mesmo `kind`, mesma parcela ou título, mesma data `at`) não grava outro evento. A chamada volta `MATCHED` com o mesmo `outcomeId` e a revisão atual. É isso que torna seguro repetir um pedido que falhou no meio: repetido duas vezes, ele grava um evento só.
+Mandar a resposta que já é a vigente (mesmo `kind`, mesmo detalhe de atraso, mesma data `at`) não grava outro evento. A chamada volta `MATCHED` com o mesmo `outcomeId` e a revisão atual. É isso que torna seguro repetir um pedido que falhou no meio: repetido duas vezes, ele grava um evento só.
 
 Voltar a um desfecho anterior corrige, mesmo com a mesma data do fato. Se você gravou `ON_TIME` em 15/10 (revisão 1), depois `LATE` em 15/10 (revisão 2), e manda de novo o `ON_TIME` de 15/10, a terceira chamada grava um evento novo (revisão 3) e o `ON_TIME` passa a ser o vigente. O que decide se grava é a resposta vigente no momento da chamada, não o histórico. Não existe operação para reativar um evento antigo: a volta é sempre um evento novo.
 
@@ -197,23 +205,22 @@ Não altere `at` só para forçar um evento. Use sempre o dia real do fato: a co
     {
       "reportId": "6612a7f30000000000000041",
       "kind": "ON_TIME",
-      "at": "2026-10-20",
-      "installment": 2
+      "at": "2026-10-20"
     }
   ]
 }
 ```
 
-Essa chamada grava em dia na parcela 2, com o fato em 20/10, depois de um `LATE` já gravado. O atraso anterior continua no histórico e o `ON_TIME` passa a valer. Mandar de novo o mesmo corpo não grava outro evento.
+Essa chamada grava em dia, com o fato em 20/10, depois de um `LATE` já gravado na parcela 2. O atraso anterior continua no histórico e o `ON_TIME` passa a valer. Mandar de novo o mesmo corpo não grava outro evento.
 
 ### Erros do lote
 
-Estes códigos são da chamada inteira. O desfecho de cada linha vai em `results`, com `200`.
+Estes códigos são da chamada inteira. O desfecho de cada linha vai em `items`, com `200`.
 
 | Código | Quando |
 |---|---|
 | `200` | O corpo é um lote válido. Vale também quando toda linha veio `AMBIGUOUS`, `NO_DECISION` ou `INVALID`. |
-| `400` | `items` ausente ou não é uma lista. A mensagem de validação vem em `message`. |
+| `400` | `items` ausente, vazio, fora de uma lista ou com mais de 200 linhas. A mensagem de validação vem em `message`. |
 | `401` | `"Token de acesso inválido."` Token ausente ou expirado. |
 | `403` | `"Você não tem permissão para acessar este recurso."` A credencial não registra resultados. |
 | `404` | `"Recurso não encontrado."` Resultados não está ligado na organização, ou o endereço não existe para ela. |
