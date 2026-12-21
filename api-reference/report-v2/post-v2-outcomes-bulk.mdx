@@ -52,7 +52,21 @@ Cada linha precisa de pelo menos uma âncora: `externalId`, `reportId` ou `docum
 
 Se a linha trouxer mais de uma âncora, a decisão precisa bater com todas. `externalId` que não existe na sua organização não cai para a busca por documento: a linha fica sem decisão. A plataforma não escolhe outra análise no seu lugar.
 
-O fato é sempre da decisão inteira. O detalhe do atraso (`lateDetail`, `daysPastDue` e `installments`) só vale com `LATE`: em `ON_TIME` ou `NOT_OPERATED`, a linha volta `INVALID`. Campo que não está nesta tabela é descartado sem aviso, e a linha grava sem ele.
+O fato é sempre da decisão inteira. O detalhe do atraso (`lateDetail`, `daysPastDue` e `installments`) só vale com `LATE`: em `ON_TIME` ou `NOT_OPERATED`, a linha volta `INVALID`. Campo que a API não reconhece (nem nesta tabela, nem na lista de reservados abaixo) é descartado sem aviso, e a linha grava sem ele.
+
+#### Campos reservados
+
+Estes nomes são usados pela própria plataforma (tela de resultados e agente). A API os aceita, valida e usa, então não os envie com outro sentido. Valor fora do formato deixa a linha `INVALID`.
+
+| Campo | O que a plataforma faz com ele |
+|---|---|
+| `items[].chip` | Sinônimo de `kind`, com os mesmos valores. Se vier junto com `kind` e for diferente, a linha volta `INVALID`. |
+| `items[].proposalId` | ID de proposta (24 caracteres hexadecimais). Conta como âncora e restringe a busca à decisão dessa proposta. |
+| `items[].outcomeId` | ID da decisão, o mesmo que volta em `MATCHED` e em `candidates`. Conta como âncora. |
+| `items[].decisionKey` | Chave da decisão, a mesma que volta em `candidates` (até 200 caracteres). Conta como âncora. |
+| `items[].idempotencyKey` | Chave de idempotência da linha (até 64 caracteres: letras, números, `.`, `_`, `:` e `-`). Não é âncora. |
+| `items[].note` | Observação em texto, até 500 caracteres. Valor que não é texto deixa a linha `INVALID`. |
+| `items[].expected` | Estado que quem envia viu antes de responder (`labelRevision` e `answer` obrigatórios). Se a decisão mudou desde então, nada é gravado e a chamada inteira responde `409`. |
 
 | `kind` | O que você está dizendo | O que entra no resultado de pagamento |
 |---|---|---|
@@ -224,5 +238,6 @@ Estes códigos são da chamada inteira. O desfecho de cada linha vai em `items`,
 | `401` | `"Token de acesso inválido."` Token ausente ou expirado. |
 | `403` | `"Você não tem permissão para acessar este recurso."` A credencial não registra resultados. |
 | `404` | `"Recurso não encontrado."` Resultados não está ligado na organização, ou o endereço não existe para ela. |
+| `409` | `"O resultado mudou desde a confirmação. Nada foi gravado."` Só com o campo reservado `expected`: a decisão mudou depois do estado informado. O corpo traz `items` com o status de cada linha. |
 
 Não repita um `404`: é configuração da conta ou rota inexistente, não uma falha transitória. Linha ambígua também não se resolve repetindo o mesmo corpo. Reenvie com `reportId` ou `externalId`.

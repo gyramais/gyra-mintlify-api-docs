@@ -47,6 +47,21 @@ test('bulk page matches the gyra-core contract (items, installments only on LATE
   assert.match(page, /`items\[\]\.installments`/);
 });
 
+test('bulk page lists the reserved fields the core accepts and does not promise to drop them', () => {
+  // GYR-2064 (review r6): o DTO do core aceita e usa estes campos, entao o doc
+  // nao pode dizer que todo campo fora da tabela principal e' descartado.
+  const reserved = ['chip', 'proposalId', 'outcomeId', 'decisionKey', 'idempotencyKey', 'note', 'expected'];
+  for (const field of reserved) {
+    assert.match(page, new RegExp(`\\| \`items\\[\\]\\.${field}\` \\|`), `${field} precisa estar documentado`);
+  }
+  const dropSentence = page.split('\n').find((line) => /descartado sem aviso/.test(line));
+  assert.ok(dropSentence, 'a frase de descarte precisa existir');
+  assert.match(dropSentence, /não reconhece/);
+  assert.match(dropSentence, /reservados/);
+  assert.equal(/Campo que não está nesta tabela é descartado/.test(page), false);
+  assert.match(page, /\| `409` \|/);
+});
+
 test('report create documents externalId as the stable anchor', () => {
   assert.match(reportCreate, /`externalId`/);
   assert.match(reportCreate, /post-v2-outcomes-bulk/);
