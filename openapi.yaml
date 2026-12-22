@@ -2784,12 +2784,13 @@ paths:
       description: |
           Manda UM arquivo (PDF, JPG ou PNG, ate 15MB) e recebe classificacao, campos extraidos, verificacoes e parecer.
           
-          A ENTRADA E UNICA: voce nao diz que documento e. A plataforma reconhece sozinha 24 tipos
+          A ENTRADA E UNICA: voce nao diz que documento e. A plataforma reconhece sozinha 30 tipos
           (contrato social, alteracao contratual, estatuto, ata de assembleia, requerimento de
           empresario, procuracao PJ/PF, certidao da Junta, QSA, IRPJ/ECF, declaracao de faturamento,
-          extrato bancario, certidao PGFN, FGTS, CADIN federal/estadual, Simples Nacional, eSocial,
+          extrato bancario, certidao PGFN, FGTS, certidao estadual (Sefaz), CADIN federal/estadual,
+          certidao da CGU, Simples Nacional, PGDAS, DASN-SIMEI, eSocial, alvara de funcionamento, alvara sanitario,
           documento de identidade, comprovante de residencia, DIRPF, comprovante de renda,
-          certidao PF, estado civil). O balanco (DEMONSTRACOES_FINANCEIRAS) e o 25o tipo com leitura
+          certidao PF, estado civil). O balanco (DEMONSTRACOES_FINANCEIRAS) e o 31o tipo com leitura
           propria, mas NAO e reconhecido sozinho: mande typeHint DEMONSTRACOES_FINANCEIRAS.
           
           O FORMATO DA SAIDA DEPENDE DO TIPO IDENTIFICADO: o objeto `extraction` traz os campos
@@ -2854,9 +2855,15 @@ paths:
                     - CERTIDAO_FGTS
                     - CADIN_FEDERAL
                     - CADIN_ESTADUAL
+                    - CERTIDAO_ESTADUAL
+                    - CERTIDAO_CGU
                     - CERTIDAO_QSA
                     - CERTIFICADO_SIMPLES_NACIONAL
+                    - PGDAS
+                    - DASN_SIMEI
                     - ESOCIAL_PJ
+                    - ALVARA_FUNCIONAMENTO
+                    - ALVARA_SANITARIO
                     - COMPROVACAO_ESTADO_CIVIL
                     - DEMONSTRACOES_FINANCEIRAS
                     - EXTRATO_BANCARIO
@@ -2885,9 +2892,15 @@ paths:
                     - CERTIDAO_FGTS
                     - CADIN_FEDERAL
                     - CADIN_ESTADUAL
+                    - CERTIDAO_ESTADUAL
+                    - CERTIDAO_CGU
                     - CERTIDAO_QSA
                     - CERTIFICADO_SIMPLES_NACIONAL
+                    - PGDAS
+                    - DASN_SIMEI
                     - ESOCIAL_PJ
+                    - ALVARA_FUNCIONAMENTO
+                    - ALVARA_SANITARIO
                     - COMPROVACAO_ESTADO_CIVIL
                     - DEMONSTRACOES_FINANCEIRAS
                     - EXTRATO_BANCARIO
@@ -4024,9 +4037,15 @@ paths:
               - CERTIDAO_FGTS
               - CADIN_FEDERAL
               - CADIN_ESTADUAL
+              - CERTIDAO_ESTADUAL
+              - CERTIDAO_CGU
               - CERTIDAO_QSA
               - CERTIFICADO_SIMPLES_NACIONAL
+              - PGDAS
+              - DASN_SIMEI
               - ESOCIAL_PJ
+              - ALVARA_FUNCIONAMENTO
+              - ALVARA_SANITARIO
               - COMPROVACAO_ESTADO_CIVIL
               - DEMONSTRACOES_FINANCEIRAS
               - EXTRATO_BANCARIO
@@ -6618,13 +6637,19 @@ components:
                     - IRPJ_ECF
                     - DECLARACAO_FATURAMENTO
                     - CERTIFICADO_SIMPLES_NACIONAL
+                    - PGDAS
+                    - DASN_SIMEI
                     - DEMONSTRACOES_FINANCEIRAS
                     - EXTRATO_BANCARIO
                     - CERTIDAO_PGFN_PJ
                     - CERTIDAO_FGTS
                     - CADIN_FEDERAL
                     - CADIN_ESTADUAL
+                    - CERTIDAO_ESTADUAL
+                    - CERTIDAO_CGU
                     - ESOCIAL_PJ
+                    - ALVARA_FUNCIONAMENTO
+                    - ALVARA_SANITARIO
                     - DOC_IDENTIDADE
                     - COMPROVANTE_RESIDENCIA
                     - DIRPF
@@ -6727,13 +6752,19 @@ components:
                     - IRPJ_ECF
                     - DECLARACAO_FATURAMENTO
                     - CERTIFICADO_SIMPLES_NACIONAL
+                    - PGDAS
+                    - DASN_SIMEI
                     - DEMONSTRACOES_FINANCEIRAS
                     - EXTRATO_BANCARIO
                     - CERTIDAO_PGFN_PJ
                     - CERTIDAO_FGTS
                     - CADIN_FEDERAL
                     - CADIN_ESTADUAL
+                    - CERTIDAO_ESTADUAL
+                    - CERTIDAO_CGU
                     - ESOCIAL_PJ
+                    - ALVARA_FUNCIONAMENTO
+                    - ALVARA_SANITARIO
                     - DOC_IDENTIDADE
                     - COMPROVANTE_RESIDENCIA
                     - DIRPF
@@ -6843,13 +6874,19 @@ components:
             - IRPJ_ECF
             - DECLARACAO_FATURAMENTO
             - CERTIFICADO_SIMPLES_NACIONAL
+            - PGDAS
+            - DASN_SIMEI
             - DEMONSTRACOES_FINANCEIRAS
             - EXTRATO_BANCARIO
             - CERTIDAO_PGFN_PJ
             - CERTIDAO_FGTS
             - CADIN_FEDERAL
             - CADIN_ESTADUAL
+            - CERTIDAO_ESTADUAL
+            - CERTIDAO_CGU
             - ESOCIAL_PJ
+            - ALVARA_FUNCIONAMENTO
+            - ALVARA_SANITARIO
             - DOC_IDENTIDADE
             - COMPROVANTE_RESIDENCIA
             - DIRPF
@@ -6921,13 +6958,19 @@ components:
                 - IRPJ_ECF
                 - DECLARACAO_FATURAMENTO
                 - CERTIFICADO_SIMPLES_NACIONAL
+                - PGDAS
+                - DASN_SIMEI
                 - DEMONSTRACOES_FINANCEIRAS
                 - EXTRATO_BANCARIO
                 - CERTIDAO_PGFN_PJ
                 - CERTIDAO_FGTS
                 - CADIN_FEDERAL
                 - CADIN_ESTADUAL
+                - CERTIDAO_ESTADUAL
+                - CERTIDAO_CGU
                 - ESOCIAL_PJ
+                - ALVARA_FUNCIONAMENTO
+                - ALVARA_SANITARIO
                 - DOC_IDENTIDADE
                 - COMPROVANTE_RESIDENCIA
                 - DIRPF
@@ -6959,13 +7002,19 @@ components:
                       - IRPJ_ECF
                       - DECLARACAO_FATURAMENTO
                       - CERTIFICADO_SIMPLES_NACIONAL
+                      - PGDAS
+                      - DASN_SIMEI
                       - DEMONSTRACOES_FINANCEIRAS
                       - EXTRATO_BANCARIO
                       - CERTIDAO_PGFN_PJ
                       - CERTIDAO_FGTS
                       - CADIN_FEDERAL
                       - CADIN_ESTADUAL
+                      - CERTIDAO_ESTADUAL
+                      - CERTIDAO_CGU
                       - ESOCIAL_PJ
+                      - ALVARA_FUNCIONAMENTO
+                      - ALVARA_SANITARIO
                       - DOC_IDENTIDADE
                       - COMPROVANTE_RESIDENCIA
                       - DIRPF
@@ -7024,13 +7073,19 @@ components:
             - IRPJ_ECF
             - DECLARACAO_FATURAMENTO
             - CERTIFICADO_SIMPLES_NACIONAL
+            - PGDAS
+            - DASN_SIMEI
             - DEMONSTRACOES_FINANCEIRAS
             - EXTRATO_BANCARIO
             - CERTIDAO_PGFN_PJ
             - CERTIDAO_FGTS
             - CADIN_FEDERAL
             - CADIN_ESTADUAL
+            - CERTIDAO_ESTADUAL
+            - CERTIDAO_CGU
             - ESOCIAL_PJ
+            - ALVARA_FUNCIONAMENTO
+            - ALVARA_SANITARIO
             - DOC_IDENTIDADE
             - COMPROVANTE_RESIDENCIA
             - DIRPF
@@ -7056,13 +7111,19 @@ components:
             - IRPJ_ECF
             - DECLARACAO_FATURAMENTO
             - CERTIFICADO_SIMPLES_NACIONAL
+            - PGDAS
+            - DASN_SIMEI
             - DEMONSTRACOES_FINANCEIRAS
             - EXTRATO_BANCARIO
             - CERTIDAO_PGFN_PJ
             - CERTIDAO_FGTS
             - CADIN_FEDERAL
             - CADIN_ESTADUAL
+            - CERTIDAO_ESTADUAL
+            - CERTIDAO_CGU
             - ESOCIAL_PJ
+            - ALVARA_FUNCIONAMENTO
+            - ALVARA_SANITARIO
             - DOC_IDENTIDADE
             - COMPROVANTE_RESIDENCIA
             - DIRPF
@@ -7090,13 +7151,19 @@ components:
               - IRPJ_ECF
               - DECLARACAO_FATURAMENTO
               - CERTIFICADO_SIMPLES_NACIONAL
+              - PGDAS
+              - DASN_SIMEI
               - DEMONSTRACOES_FINANCEIRAS
               - EXTRATO_BANCARIO
               - CERTIDAO_PGFN_PJ
               - CERTIDAO_FGTS
               - CADIN_FEDERAL
               - CADIN_ESTADUAL
+              - CERTIDAO_ESTADUAL
+              - CERTIDAO_CGU
               - ESOCIAL_PJ
+              - ALVARA_FUNCIONAMENTO
+              - ALVARA_SANITARIO
               - DOC_IDENTIDADE
               - COMPROVANTE_RESIDENCIA
               - DIRPF
@@ -7144,13 +7211,19 @@ components:
                 - IRPJ_ECF
                 - DECLARACAO_FATURAMENTO
                 - CERTIFICADO_SIMPLES_NACIONAL
+                - PGDAS
+                - DASN_SIMEI
                 - DEMONSTRACOES_FINANCEIRAS
                 - EXTRATO_BANCARIO
                 - CERTIDAO_PGFN_PJ
                 - CERTIDAO_FGTS
                 - CADIN_FEDERAL
                 - CADIN_ESTADUAL
+                - CERTIDAO_ESTADUAL
+                - CERTIDAO_CGU
                 - ESOCIAL_PJ
+                - ALVARA_FUNCIONAMENTO
+                - ALVARA_SANITARIO
                 - DOC_IDENTIDADE
                 - COMPROVANTE_RESIDENCIA
                 - DIRPF
@@ -7182,13 +7255,19 @@ components:
                       - IRPJ_ECF
                       - DECLARACAO_FATURAMENTO
                       - CERTIFICADO_SIMPLES_NACIONAL
+                      - PGDAS
+                      - DASN_SIMEI
                       - DEMONSTRACOES_FINANCEIRAS
                       - EXTRATO_BANCARIO
                       - CERTIDAO_PGFN_PJ
                       - CERTIDAO_FGTS
                       - CADIN_FEDERAL
                       - CADIN_ESTADUAL
+                      - CERTIDAO_ESTADUAL
+                      - CERTIDAO_CGU
                       - ESOCIAL_PJ
+                      - ALVARA_FUNCIONAMENTO
+                      - ALVARA_SANITARIO
                       - DOC_IDENTIDADE
                       - COMPROVANTE_RESIDENCIA
                       - DIRPF
@@ -7237,7 +7316,7 @@ components:
           type: object
           nullable: true
           additionalProperties: true
-          description: 'Os campos lidos. A FORMA DEPENDE DO TIPO identificado: cada um dos 25 tipos tem o seu conjunto, documentado campo a campo em https://developers.gyramais.com.br/api-reference/kyc/formatos-de-retorno. Todo campo folha vem como { value, confidence, page }; campo ausente vem com value null e confidence 0.'
+          description: 'Os campos lidos. A FORMA DEPENDE DO TIPO identificado: cada um dos 31 tipos tem o seu conjunto, documentado campo a campo em https://developers.gyramais.com.br/api-reference/onboarding/formatos-de-retorno. Todo campo folha vem como { value, confidence, page }; campo ausente vem com value null e confidence 0.'
         fieldConfidences:
           type: object
           nullable: true
@@ -7585,13 +7664,19 @@ components:
               - IRPJ_ECF
               - DECLARACAO_FATURAMENTO
               - CERTIFICADO_SIMPLES_NACIONAL
+              - PGDAS
+              - DASN_SIMEI
               - DEMONSTRACOES_FINANCEIRAS
               - EXTRATO_BANCARIO
               - CERTIDAO_PGFN_PJ
               - CERTIDAO_FGTS
               - CADIN_FEDERAL
               - CADIN_ESTADUAL
+              - CERTIDAO_ESTADUAL
+              - CERTIDAO_CGU
               - ESOCIAL_PJ
+              - ALVARA_FUNCIONAMENTO
+              - ALVARA_SANITARIO
               - DOC_IDENTIDADE
               - COMPROVANTE_RESIDENCIA
               - DIRPF
@@ -7667,13 +7752,19 @@ components:
                     - IRPJ_ECF
                     - DECLARACAO_FATURAMENTO
                     - CERTIFICADO_SIMPLES_NACIONAL
+                    - PGDAS
+                    - DASN_SIMEI
                     - DEMONSTRACOES_FINANCEIRAS
                     - EXTRATO_BANCARIO
                     - CERTIDAO_PGFN_PJ
                     - CERTIDAO_FGTS
                     - CADIN_FEDERAL
                     - CADIN_ESTADUAL
+                    - CERTIDAO_ESTADUAL
+                    - CERTIDAO_CGU
                     - ESOCIAL_PJ
+                    - ALVARA_FUNCIONAMENTO
+                    - ALVARA_SANITARIO
                     - DOC_IDENTIDADE
                     - COMPROVANTE_RESIDENCIA
                     - DIRPF
@@ -7733,13 +7824,19 @@ components:
                     - IRPJ_ECF
                     - DECLARACAO_FATURAMENTO
                     - CERTIFICADO_SIMPLES_NACIONAL
+                    - PGDAS
+                    - DASN_SIMEI
                     - DEMONSTRACOES_FINANCEIRAS
                     - EXTRATO_BANCARIO
                     - CERTIDAO_PGFN_PJ
                     - CERTIDAO_FGTS
                     - CADIN_FEDERAL
                     - CADIN_ESTADUAL
+                    - CERTIDAO_ESTADUAL
+                    - CERTIDAO_CGU
                     - ESOCIAL_PJ
+                    - ALVARA_FUNCIONAMENTO
+                    - ALVARA_SANITARIO
                     - DOC_IDENTIDADE
                     - COMPROVANTE_RESIDENCIA
                     - DIRPF
@@ -7852,13 +7949,19 @@ components:
                   - IRPJ_ECF
                   - DECLARACAO_FATURAMENTO
                   - CERTIFICADO_SIMPLES_NACIONAL
+                  - PGDAS
+                  - DASN_SIMEI
                   - DEMONSTRACOES_FINANCEIRAS
                   - EXTRATO_BANCARIO
                   - CERTIDAO_PGFN_PJ
                   - CERTIDAO_FGTS
                   - CADIN_FEDERAL
                   - CADIN_ESTADUAL
+                  - CERTIDAO_ESTADUAL
+                  - CERTIDAO_CGU
                   - ESOCIAL_PJ
+                  - ALVARA_FUNCIONAMENTO
+                  - ALVARA_SANITARIO
                   - DOC_IDENTIDADE
                   - COMPROVANTE_RESIDENCIA
                   - DIRPF
@@ -8091,13 +8194,19 @@ components:
             - IRPJ_ECF
             - DECLARACAO_FATURAMENTO
             - CERTIFICADO_SIMPLES_NACIONAL
+            - PGDAS
+            - DASN_SIMEI
             - DEMONSTRACOES_FINANCEIRAS
             - EXTRATO_BANCARIO
             - CERTIDAO_PGFN_PJ
             - CERTIDAO_FGTS
             - CADIN_FEDERAL
             - CADIN_ESTADUAL
+            - CERTIDAO_ESTADUAL
+            - CERTIDAO_CGU
             - ESOCIAL_PJ
+            - ALVARA_FUNCIONAMENTO
+            - ALVARA_SANITARIO
             - DOC_IDENTIDADE
             - COMPROVANTE_RESIDENCIA
             - DIRPF
@@ -8955,9 +9064,15 @@ components:
             - CERTIDAO_FGTS
             - CADIN_FEDERAL
             - CADIN_ESTADUAL
+            - CERTIDAO_ESTADUAL
+            - CERTIDAO_CGU
             - CERTIDAO_QSA
             - CERTIFICADO_SIMPLES_NACIONAL
+            - PGDAS
+            - DASN_SIMEI
             - ESOCIAL_PJ
+            - ALVARA_FUNCIONAMENTO
+            - ALVARA_SANITARIO
             - COMPROVACAO_ESTADO_CIVIL
             - DEMONSTRACOES_FINANCEIRAS
             - EXTRATO_BANCARIO
@@ -8986,9 +9101,15 @@ components:
             - CERTIDAO_FGTS
             - CADIN_FEDERAL
             - CADIN_ESTADUAL
+            - CERTIDAO_ESTADUAL
+            - CERTIDAO_CGU
             - CERTIDAO_QSA
             - CERTIFICADO_SIMPLES_NACIONAL
+            - PGDAS
+            - DASN_SIMEI
             - ESOCIAL_PJ
+            - ALVARA_FUNCIONAMENTO
+            - ALVARA_SANITARIO
             - COMPROVACAO_ESTADO_CIVIL
             - DEMONSTRACOES_FINANCEIRAS
             - EXTRATO_BANCARIO
@@ -9035,9 +9156,15 @@ components:
             - CERTIDAO_FGTS
             - CADIN_FEDERAL
             - CADIN_ESTADUAL
+            - CERTIDAO_ESTADUAL
+            - CERTIDAO_CGU
             - CERTIDAO_QSA
             - CERTIFICADO_SIMPLES_NACIONAL
+            - PGDAS
+            - DASN_SIMEI
             - ESOCIAL_PJ
+            - ALVARA_FUNCIONAMENTO
+            - ALVARA_SANITARIO
             - COMPROVACAO_ESTADO_CIVIL
             - DEMONSTRACOES_FINANCEIRAS
             - EXTRATO_BANCARIO
