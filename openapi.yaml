@@ -2193,7 +2193,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateReportDto'
+              $ref: '#/components/schemas/CreateReportV2Dto'
             example:
               document: '11222333000181'
               policyId: 6612a7f3625ea4ab00000000
@@ -9001,6 +9001,34 @@ components:
         months:
           type: integer
           description: 'Meses de historico do SCR. Padrao: o da politica, depois o da organizacao, depois 12.'
+      required:
+        - policyId
+        - document
+    CreateReportV2Dto:
+      type: object
+      properties:
+        policyId:
+          type: string
+          description: Politica habilitada e de usage REPORT.
+        document:
+          type: string
+          description: CPF ou CNPJ sem mascara. Digito verificador validado; CNPJ alfanumerico aceito.
+        type:
+          type: string
+          deprecated: true
+          description: Ignorado. O tipo vem da politica.
+        months:
+          type: integer
+          description: 'Meses de historico do SCR. Padrao: o da politica, depois o da organizacao, depois 12.'
+        apiFields:
+          type: object
+          additionalProperties: true
+          description: 'Valores das bases externas locais, agrupados pela chave da base (payloadKey).'
+          example:
+            minha_base:
+              faturamento_informado: 1500000
+              endereco:
+                uf: SP
       required:
         - policyId
         - document
