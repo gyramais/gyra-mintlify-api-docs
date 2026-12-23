@@ -12,17 +12,26 @@ Acompanhe as novidades, melhorias e correções da plataforma GYRA+ Toolbox.
 
 ---
 
-## Novembro 2026
+## Dezembro 2026
 
-### Avalistas terceiros, certidão estadual e formulários que já chegam preenchidos
-
-**Propostas**
-- **Contato e estado civil ao incluir participante:** [`POST /v1/proposals/{id}/parties`](/api-reference/propostas/propostas#incluir-um-participante) aceita `email`, `phone`, `maritalStatus` e `propertyRegime`, todos opcionais. O avalista terceiro só recebe o contrato com contato guardado e só é qualificado no contrato com o estado civil.
+### Seis tipos documentais a mais na documentação do Onboarding
 
 **Onboarding**
-- **Avalistas terceiros no formulário:** com `allowGuarantors: true`, o destinatário informa avalistas de fora do quadro societário (nome, CPF, contato e estado civil), que entram na proposta como avalistas. Ver [Formulários](/onboarding/formularios#avalistas-terceiros).
+- **Formato de retorno de seis tipos:** `CERTIDAO_ESTADUAL`, `CERTIDAO_CGU`, `PGDAS`, `DASN_SIMEI`, `ALVARA_FUNCIONAMENTO` e `ALVARA_SANITARIO` agora têm os campos documentados, o que leva a lista a 31 tipos. Ver [Tipos de documento](/onboarding/tipos-de-documento) e [Formatos de retorno](/api-reference/onboarding/formatos-de-retorno).
+- **Exemplo completo do contrato social:** o objeto `extraction` inteiro, com sócios, administradores, alçadas, vedações e assinantes. Ver [Formatos de retorno](/api-reference/onboarding/formatos-de-retorno#contrato_social).
+
+---
+
+## Novembro 2026
+
+### Avalistas terceiros e formulários que já chegam preenchidos
+
+**Propostas**
+- **Contato e estado civil ao incluir participante:** [`POST /v1/proposals/{id}/parties`](/api-reference/propostas/propostas#incluir-um-participante) aceita `email`, `phone`, `maritalStatus` e `propertyRegime`. Para avalista (`GUARANTOR`), e-mail, celular e estado civil são obrigatórios, e o regime de bens também quando ele é casado ou vive em união estável. Para sócio e interveniente, seguem opcionais.
+
+**Onboarding**
+- **Avalistas terceiros no formulário:** com `allowGuarantors: true`, o destinatário informa avalistas de fora do quadro societário (nome, CPF, e-mail, celular, estado civil e regime de bens), que entram na proposta como avalistas. Ver [Formulários](/onboarding/formularios#avalistas-terceiros).
 - **Pergunta ligada a um campo conhecido:** `prefillFrom` faz a pergunta livre chegar sugerida com dado de documento, bureau ou cadastro (RG, filiação, profissão, estado civil, dados bancários, capital). Ver [Formulários](/onboarding/formularios#ligar-a-pergunta-a-um-campo-conhecido).
-- **Novo tipo documental `CERTIDAO_ESTADUAL`:** certidão de débitos tributários estaduais (CND da Sefaz), com vigência padrão de 60 dias e formato de retorno próprio. Ver [Tipos de documento](/onboarding/tipos-de-documento) e [Formatos de retorno](/api-reference/onboarding/formatos-de-retorno).
 - **Documentos e formulário das regras de partes:** os comportamentos `requestPartyDocuments` e `requestPartyForm` do modelo escolhem se a solicitação pede certidão de casamento, pacto e escritura de união estável, e se mostra o formulário de estado civil e cônjuge. Ver [Solicitações](/onboarding/solicitacoes#comportamento-do-modelo).
 
 **Esteiras**

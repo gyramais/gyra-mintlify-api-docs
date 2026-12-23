@@ -1,6 +1,6 @@
 ---
 title: "Formatos de retorno por documento"
-description: "A entrada é única, o retorno não: o objeto extraction tem os campos do tipo que a plataforma identificou. Aqui está o mapa completo, campo a campo, dos 25 tipos documentais."
+description: "A entrada é única, o retorno não: o objeto extraction tem os campos do tipo que a plataforma identificou. Aqui está o mapa completo, campo a campo, dos 31 tipos documentais."
 icon: "table-list"
 surface: api
 domain: cadastro
@@ -9,7 +9,7 @@ lang: tecnica
 ---
 
 <Info>
-  **Resumo:** você manda um arquivo e não diz o que ele é. A plataforma identifica o tipo e devolve, em `extraction`, os campos **daquele tipo**. Esta página lista todos, para os 25 tipos, com o rótulo em português que a plataforma usa nas telas.
+  **Resumo:** você manda um arquivo e não diz o que ele é. A plataforma identifica o tipo e devolve, em `extraction`, os campos **daquele tipo**. Esta página lista todos, para os 31 tipos, com o rótulo em português que a plataforma usa nas telas.
 </Info>
 
 ## A convenção de todo campo
@@ -187,6 +187,171 @@ Campos críticos: `cnpj`, `companyName`, `signatureDate`, `capitalAmount`, `part
 | `documentMarkers` | objeto, [bloco Marcadores de integridade](#bloco-marcadores-de-integridade) | Marcadores de integridade |
 | `certification` | objeto, [bloco Certificação](#bloco-certificação) | Certificação do documento |
 | `structuralMarkers` | lista, [bloco Marcadores estruturais](#bloco-marcadores-estruturais) | Marcadores estruturais |
+
+**Exemplo completo.** Todos os campos do tipo, com dados fictícios. O que o documento não traz aparece com `value: null` e `confidence: 0`.
+
+<Accordion title="Ver o objeto extraction inteiro de um contrato social">
+
+```json
+{
+  "extraction": {
+    "cnpj": { "value": "11444777000161", "confidence": 0.97, "page": 1 },
+    "companyName": { "value": "AURORA COMPONENTES INDUSTRIAIS LTDA", "confidence": 0.96, "page": 1 },
+    "tradeName": { "value": "AURORA COMPONENTES", "confidence": 0.93, "page": 1 },
+    "legalNature": { "value": "Sociedade Empresária Limitada", "confidence": 0.95, "page": 1 },
+    "nire": { "value": "35200000001", "confidence": 0.94, "page": 1 },
+    "registrationAuthority": { "value": "JUCESP", "confidence": 0.97, "page": 8 },
+    "registrationNumber": { "value": "123.456/21-0", "confidence": 0.93, "page": 8 },
+    "registrationDate": { "value": "2021-05-12", "confidence": 0.94, "page": 8 },
+    "signatureDate": { "value": "2021-04-30", "confidence": 0.93, "page": 8 },
+    "capitalAmount": { "value": 1200000, "confidence": 0.95, "page": 3 },
+    "capitalCurrency": { "value": "BRL", "confidence": 0.99, "page": 3 },
+    "quotaUnitValue": { "value": 1, "confidence": 0.96, "page": 3 },
+    "headquartersAddress": { "value": "Rua das Indústrias, 100, Distrito Industrial, Campinas/SP, CEP 13000-000", "confidence": 0.94, "page": 2 },
+    "mainActivity": { "value": "Fabricação de componentes eletrônicos", "confidence": 0.93, "page": 2 },
+    "duration": { "value": "Prazo indeterminado", "confidence": 0.95, "page": 2 },
+    "fiscalYearEnd": { "value": "31 de dezembro", "confidence": 0.94, "page": 6 },
+    "partners": [
+      {
+        "name": { "value": "CARLOS EDUARDO SILVA", "confidence": 0.96, "page": 1 },
+        "document": { "value": "52998224725", "confidence": 0.96, "page": 1 },
+        "documentType": { "value": "CPF", "confidence": 0.99, "page": 1 },
+        "nationality": { "value": "brasileiro", "confidence": 0.97, "page": 1 },
+        "maritalStatus": { "value": "casado", "confidence": 0.95, "page": 1 },
+        "profession": { "value": "engenheiro", "confidence": 0.94, "page": 1 },
+        "address": { "value": "Rua das Flores, 50, Campinas/SP", "confidence": 0.92, "page": 1 },
+        "shareCount": { "value": 720000, "confidence": 0.96, "page": 3 },
+        "shareValue": { "value": 720000, "confidence": 0.96, "page": 3 },
+        "sharePercent": { "value": 60, "confidence": 0.95, "page": 3 },
+        "isAdministrator": { "value": true, "confidence": 0.93, "page": 4 }
+      },
+      {
+        "name": { "value": "MARIA HELENA SOUZA", "confidence": 0.95, "page": 1 },
+        "document": { "value": "11144477735", "confidence": 0.95, "page": 1 },
+        "documentType": { "value": "CPF", "confidence": 0.99, "page": 1 },
+        "nationality": { "value": "brasileira", "confidence": 0.97, "page": 1 },
+        "maritalStatus": { "value": "solteira", "confidence": 0.95, "page": 1 },
+        "profession": { "value": "administradora", "confidence": 0.94, "page": 1 },
+        "address": { "value": "Avenida Central, 200, Campinas/SP", "confidence": 0.92, "page": 1 },
+        "shareCount": { "value": 480000, "confidence": 0.96, "page": 3 },
+        "shareValue": { "value": 480000, "confidence": 0.96, "page": 3 },
+        "sharePercent": { "value": 40, "confidence": 0.95, "page": 3 },
+        "isAdministrator": { "value": false, "confidence": 0.93, "page": 4 }
+      }
+    ],
+    "administrators": [
+      {
+        "name": { "value": "CARLOS EDUARDO SILVA", "confidence": 0.96, "page": 4 },
+        "document": { "value": "52998224725", "confidence": 0.95, "page": 4 },
+        "role": { "value": "Sócio administrador", "confidence": 0.95, "page": 4 },
+        "powers": { "value": "Representar a sociedade ativa e passivamente, em juízo ou fora dele", "confidence": 0.92, "page": 4 },
+        "restrictions": { "value": "Acima de R$ 500.000,00 assina em conjunto com a outra sócia", "confidence": 0.91, "page": 4 },
+        "jointSignatureRequired": { "value": true, "confidence": 0.92, "page": 4 },
+        "jointSignatureThreshold": { "value": 500000, "confidence": 0.93, "page": 4 },
+        "signsAlone": { "value": true, "confidence": 0.92, "page": 4 },
+        "mandateEndDate": { "value": null, "confidence": 0, "page": null }
+      }
+    ],
+    "representation": {
+      "regime": { "value": "MISTA", "confidence": 0.95, "page": 4 },
+      "signersRequired": { "value": 1, "confidence": 0.94, "page": 4 },
+      "thresholds": [
+        {
+          "actType": { "value": "qualquer ato", "confidence": 0.92, "page": 4 },
+          "amountFrom": { "value": 500000, "confidence": 0.93, "page": 4 },
+          "amountTo": { "value": null, "confidence": 0, "page": null },
+          "currency": { "value": "BRL", "confidence": 0.98, "page": 4 },
+          "signersRequired": { "value": 2, "confidence": 0.94, "page": 4 },
+          "requiresPartnerApproval": { "value": false, "confidence": 0.9, "page": 4 },
+          "approvalQuorumPercent": { "value": null, "confidence": 0, "page": null },
+          "approvalQuorumText": { "value": null, "confidence": 0, "page": null }
+        },
+        {
+          "actType": { "value": "alienação de bens imóveis", "confidence": 0.93, "page": 5 },
+          "amountFrom": { "value": null, "confidence": 0, "page": null },
+          "amountTo": { "value": null, "confidence": 0, "page": null },
+          "currency": { "value": null, "confidence": 0, "page": null },
+          "signersRequired": { "value": null, "confidence": 0, "page": null },
+          "requiresPartnerApproval": { "value": true, "confidence": 0.94, "page": 5 },
+          "approvalQuorumPercent": { "value": 75, "confidence": 0.93, "page": 5 },
+          "approvalQuorumText": { "value": null, "confidence": 0, "page": null }
+        }
+      ],
+      "prohibitions": [
+        {
+          "type": { "value": "AVAL", "confidence": 0.95, "page": 5 },
+          "scope": { "value": "em favor de terceiros, em negócios estranhos ao objeto social", "confidence": 0.92, "page": 5 },
+          "absolute": { "value": true, "confidence": 0.93, "page": 5 },
+          "requiresApproval": { "value": false, "confidence": 0.9, "page": 5 },
+          "approvalQuorumPercent": { "value": null, "confidence": 0, "page": null },
+          "approvalQuorumText": { "value": null, "confidence": 0, "page": null },
+          "excerpt": { "value": "É vedado ao administrador prestar aval em favor de terceiros, em negócios estranhos ao objeto social.", "confidence": 0.94, "page": 5 }
+        }
+      ],
+      "mandate": {
+        "termYears": { "value": null, "confidence": 0, "page": null },
+        "startDate": { "value": null, "confidence": 0, "page": null },
+        "endDate": { "value": null, "confidence": 0, "page": null },
+        "indefinite": { "value": true, "confidence": 0.93, "page": 4 },
+        "reconductionRule": { "value": null, "confidence": 0, "page": null }
+      },
+      "clauseNumber": { "value": "CLÁUSULA 8ª", "confidence": 0.94, "page": 4 },
+      "clauseExcerpt": { "value": "A administração da sociedade caberá ao sócio CARLOS EDUARDO SILVA, isoladamente, exigida a assinatura conjunta da outra sócia nos atos acima de R$ 500.000,00.", "confidence": 0.94, "page": 4 }
+    },
+    "amendmentNumber": { "value": null, "confidence": 0, "page": null },
+    "isConsolidation": { "value": false, "confidence": 0.95, "page": 1 },
+    "attorneyClauses": [
+      {
+        "grantee": { "value": "ANA PAULA LIMA", "confidence": 0.92, "page": 6 },
+        "powers": { "value": "Representar a sociedade perante repartições públicas", "confidence": 0.9, "page": 6 },
+        "validUntil": { "value": "2022-04-30", "confidence": 0.91, "page": 6 }
+      }
+    ],
+    "signatories": [
+      {
+        "name": { "value": "CARLOS EDUARDO SILVA", "confidence": 0.95, "page": 8 },
+        "document": { "value": "52998224725", "confidence": 0.94, "page": 8 },
+        "role": { "value": "sócio administrador", "confidence": 0.93, "page": 8 },
+        "onBehalfOf": { "value": null, "confidence": 0, "page": null }
+      },
+      {
+        "name": { "value": "MARIA HELENA SOUZA", "confidence": 0.95, "page": 8 },
+        "document": { "value": "11144477735", "confidence": 0.94, "page": 8 },
+        "role": { "value": "sócia", "confidence": 0.93, "page": 8 },
+        "onBehalfOf": { "value": null, "confidence": 0, "page": null }
+      }
+    ],
+    "documentMarkers": {
+      "declaredTotalPages": { "value": 8, "confidence": 0.95, "page": 1 },
+      "citedSheetMax": { "value": null, "confidence": 0, "page": null },
+      "clauseNumbers": { "value": "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12", "confidence": 0.92, "page": 1 },
+      "hasSignatureBlock": { "value": true, "confidence": 0.97, "page": 8 }
+    },
+    "certification": {
+      "certificationKind": { "value": "ORGAO_EMISSOR", "confidence": 0.97, "page": 8 },
+      "certificationDetail": { "value": "Chancela digital da Junta Comercial", "confidence": 0.96, "page": 8 },
+      "accountantName": { "value": null, "confidence": 0, "page": null },
+      "accountantCrc": { "value": null, "confidence": 0, "page": null },
+      "notaryOffice": { "value": null, "confidence": 0, "page": null },
+      "notaryDate": { "value": null, "confidence": 0, "page": null },
+      "verificationCode": { "value": "A1B2C3D4E5", "confidence": 0.98, "page": 8 },
+      "verificationUrl": { "value": null, "confidence": 0, "page": null }
+    },
+    "structuralMarkers": [
+      {
+        "title": { "value": "CONTRATO SOCIAL", "confidence": 0.98, "page": 1 },
+        "excerpt": { "value": "CONTRATO SOCIAL DE SOCIEDADE LIMITADA", "confidence": 0.97, "page": 1 }
+      },
+      {
+        "title": { "value": "DO CAPITAL SOCIAL", "confidence": 0.97, "page": 3 },
+        "excerpt": { "value": "CLÁUSULA 5ª - DO CAPITAL SOCIAL", "confidence": 0.96, "page": 3 }
+      }
+    ]
+  }
+}
+```
+
+</Accordion>
 
 ### `ALTERACAO_CONTRATUAL`
 
@@ -803,6 +968,58 @@ Campos críticos: `cnpj`, `companyName`, `simplesStatus`, `optionDate`.
 | `certification` | objeto, [bloco Certificação](#bloco-certificação) | Certificação do documento |
 | `structuralMarkers` | lista, [bloco Marcadores estruturais](#bloco-marcadores-estruturais) | Marcadores estruturais |
 
+### `PGDAS`
+
+**Extrato do Simples Nacional (PGDAS).** Apuração mensal da empresa do Simples: traz a receita bruta dos últimos 12 meses (RBT12) declarada à Receita.
+
+Documento principal: `cnpj`, nome principal: `companyName`.
+
+Campos críticos: `cnpj`, `companyName`, `period`.
+
+| Campo | Tipo | Rótulo |
+| --- | --- | --- |
+| `cnpj` | texto | CNPJ |
+| `companyName` | texto | Nome empresarial |
+| `period` | texto | Período de apuração (PA), como impresso, ex.: "09/2026" |
+| `periodMonth` | inteiro | Mês do PA, de 1 a 12 |
+| `periodYear` | inteiro | Ano do PA |
+| `periodEnd` | texto | Último dia do período de apuração |
+| `rbt12` | número | Receita bruta dos 12 meses anteriores ao PA (RBT12) |
+| `rbt12Proportional` | número | RBT12 proporcionalizada (RBT12p), impressa quando a empresa tem menos de 12 meses |
+| `rba` | número | Receita bruta acumulada no ano-calendário corrente (RBA) |
+| `rbaa` | número | Receita bruta acumulada no ano-calendário anterior (RBAA) |
+| `periodRevenue` | número | Receita bruta do PA (RPA) |
+| `accrualBasis` | texto, um de: COMPETENCIA, CAIXA | Regime de apuração |
+| `declarationNumber` | texto | Número da declaração |
+| `transmittedAt` | texto, data e hora | Transmitida em |
+| `totalDebt` | número | Valor total do débito declarado |
+| `certification` | objeto, [bloco Certificação](#bloco-certificação) | Certificação do documento |
+| `structuralMarkers` | lista, [bloco Marcadores estruturais](#bloco-marcadores-estruturais) | Marcadores estruturais |
+
+### `DASN_SIMEI`
+
+**Declaração anual do MEI (DASN-SIMEI).** Declaração anual do microempreendedor individual, com a receita bruta do ano declarada à Receita.
+
+Documento principal: `cnpj`, nome principal: `companyName`.
+
+Campos críticos: `cnpj`, `companyName`, `calendarYear`, `annualGrossRevenue`.
+
+| Campo | Tipo | Rótulo |
+| --- | --- | --- |
+| `cnpj` | texto | CNPJ |
+| `companyName` | texto | Nome empresarial |
+| `calendarYear` | inteiro | Ano-calendário |
+| `calendarYearEnd` | texto | 31 de dezembro do ano-calendário |
+| `annualGrossRevenue` | número | Receita bruta total do ano |
+| `revenueCommerce` | número | Receita de comércio, indústria e transporte (ICMS) |
+| `revenueServices` | número | Receita de prestação de serviços (ISS) |
+| `hadEmployee` | sim/não | Teve empregado no ano |
+| `specialSituation` | sim/não | Declaração de situação especial |
+| `receiptNumber` | texto | Número do recibo |
+| `transmittedAt` | texto, data e hora | Transmitida em |
+| `certification` | objeto, [bloco Certificação](#bloco-certificação) | Certificação do documento |
+| `structuralMarkers` | lista, [bloco Marcadores estruturais](#bloco-marcadores-estruturais) | Marcadores estruturais |
+
 ### `ESOCIAL_PJ`
 
 **eSocial (PJ).** Tela ou recibo de entrega das obrigações trabalhistas.
@@ -824,6 +1041,62 @@ Campos críticos: `cnpj`, `companyName`, `competence`, `payrollStatus`.
 | `receiptNumber` | texto | Número do recibo |
 | `capturedAt` | texto | Data da captura da tela |
 | `environment` | texto, um de: PRODUCAO, PRODUCAO_RESTRITA | Ambiente do eSocial |
+| `certification` | objeto, [bloco Certificação](#bloco-certificação) | Certificação do documento |
+| `structuralMarkers` | lista, [bloco Marcadores estruturais](#bloco-marcadores-estruturais) | Marcadores estruturais |
+
+### `ALVARA_FUNCIONAMENTO`
+
+**Alvará de funcionamento.** Licença da prefeitura para o estabelecimento funcionar no endereço. Não é a guia da taxa nem o alvará sanitário.
+
+Documento principal: `cnpj`, nome principal: `companyName`.
+
+Campos críticos: `cnpj`, `companyName`, `municipality`.
+
+| Campo | Tipo | Rótulo |
+| --- | --- | --- |
+| `cnpj` | texto | CNPJ (ou CPF) do estabelecimento |
+| `companyName` | texto | Razão social |
+| `tradeName` | texto | Nome fantasia |
+| `municipality` | texto | Município emissor |
+| `uf` | texto | UF do município emissor, em duas letras |
+| `issuer` | texto | Órgão emissor |
+| `licenseNumber` | texto | Número do alvará |
+| `municipalRegistration` | texto | Inscrição municipal |
+| `address` | texto | Endereço do estabelecimento |
+| `activities[]` | lista de textos | Atividades autorizadas (CNAE e descrição) |
+| `issuedAt` | texto | Emitido em |
+| `validUntil` | texto | Válido até, quando a data vem impressa |
+| `fiscalYear` | inteiro | Exercício, quando o alvará só traz o ano |
+| `provisional` | sim/não | Alvará provisório |
+| `authCode` | texto | Código de autenticidade, quando houver |
+| `certification` | objeto, [bloco Certificação](#bloco-certificação) | Certificação do documento |
+| `structuralMarkers` | lista, [bloco Marcadores estruturais](#bloco-marcadores-estruturais) | Marcadores estruturais |
+
+### `ALVARA_SANITARIO`
+
+**Alvará sanitário.** Licença da Vigilância Sanitária para o estabelecimento funcionar. Não é a guia da taxa nem o alvará de funcionamento da prefeitura.
+
+Documento principal: `cnpj`, nome principal: `companyName`.
+
+Campos críticos: `cnpj`, `companyName`, `municipality`.
+
+| Campo | Tipo | Rótulo |
+| --- | --- | --- |
+| `cnpj` | texto | CNPJ (ou CPF) do estabelecimento |
+| `companyName` | texto | Nome do estabelecimento |
+| `tradeName` | texto | Nome fantasia |
+| `responsibleName` | texto | Responsável legal ou técnico |
+| `municipality` | texto | Município do órgão emissor |
+| `uf` | texto | UF do órgão emissor, em duas letras |
+| `issuer` | texto | Órgão emissor |
+| `licenseNumber` | texto | Número do alvará ou da licença |
+| `processNumber` | texto | Número do processo |
+| `address` | texto | Endereço do estabelecimento |
+| `activities[]` | lista de textos | Atividades autorizadas (CNAE e descrição) |
+| `issuedAt` | texto | Emitido em |
+| `validUntil` | texto | Válido até, quando a data vem impressa |
+| `fiscalYear` | inteiro | Exercício, quando o alvará só traz o ano |
+| `authCode` | texto | Código de autenticidade, quando houver |
 | `certification` | objeto, [bloco Certificação](#bloco-certificação) | Certificação do documento |
 | `structuralMarkers` | lista, [bloco Marcadores estruturais](#bloco-marcadores-estruturais) | Marcadores estruturais |
 
@@ -1086,6 +1359,30 @@ Campos críticos: `documentKind`, `holderName`, `actDate`, `registryOffice`.
 | `structuralMarkers` | lista, [bloco Marcadores estruturais](#bloco-marcadores-estruturais) | Marcadores estruturais |
 
 ## Pessoa física e jurídica
+
+### `CERTIDAO_CGU`
+
+**Certidão da CGU (CEIS/CNEP).** Certidão negativa correcional da Controladoria-Geral da União: diz se a empresa ou a pessoa tem sanção no CEIS, CNEP ou CEPIM. Serve a CNPJ e a CPF.
+
+Documento principal: `document`, nome principal: `subjectName`.
+
+Campos críticos: `document`, `subjectName`, `situation`.
+
+| Campo | Tipo | Rótulo |
+| --- | --- | --- |
+| `document` | texto | CPF ou CNPJ consultado |
+| `subjectName` | texto | Nome do consultado |
+| `variant` | texto, um de: ENTES_PRIVADOS, AGENTES_PUBLICOS, CONSULTA | Variante do documento. `CONSULTA` é o print da tela de consulta, que não traz validade nem código de controle |
+| `registriesConsulted[]` | lista de textos | Bases consultadas |
+| `issuer` | texto | Emissor |
+| `issuedAt` | texto | Emitida em |
+| `validUntil` | texto | Válido até |
+| `situation` | texto, um de: NEGATIVA, POSITIVA | Situação declarada |
+| `situationText` | texto | Frase literal da situação |
+| `authCode` | texto | Código de controle da certidão |
+| `findings[]` | lista de textos | Registros, penalidades ou procedimentos listados |
+| `certification` | objeto, [bloco Certificação](#bloco-certificação) | Certificação do documento |
+| `structuralMarkers` | lista, [bloco Marcadores estruturais](#bloco-marcadores-estruturais) | Marcadores estruturais |
 
 ### `EXTRATO_BANCARIO`
 

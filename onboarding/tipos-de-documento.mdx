@@ -1,6 +1,6 @@
 ---
 title: "Tipos de documento aceitos"
-description: "Os 26 tipos documentais que a plataforma analisa, com o que cada um é, o prazo de vigência padrão e os subtipos aceitos."
+description: "Os 31 tipos documentais que a plataforma analisa, com o que cada um é, o prazo de vigência padrão e os subtipos aceitos."
 icon: "files"
 surface: plataforma
 domain: cadastro
@@ -9,11 +9,11 @@ lang: nao-tecnica
 ---
 
 <Info>
-  **Resumo:** a entrada é sempre a mesma, um arquivo. A plataforma reconhece sozinha qual dos 26 tipos abaixo aquele arquivo é, e o **formato do que ela devolve muda conforme o tipo identificado**. Os campos de cada tipo estão em [Formatos de retorno por documento](/api-reference/onboarding/formatos-de-retorno).
+  **Resumo:** a entrada é sempre a mesma, um arquivo. A plataforma reconhece sozinha qual dos 31 tipos abaixo aquele arquivo é, e o **formato do que ela devolve muda conforme o tipo identificado**. Os campos de cada tipo estão em [Formatos de retorno por documento](/api-reference/onboarding/formatos-de-retorno).
 </Info>
 
 <Note>
-  **25 dos 26 são reconhecidos sozinhos.** A exceção é `DEMONSTRACOES_FINANCEIRAS`: balanço e DRE têm leitura própria, mas a classificação automática não os emite. Mande `typeHint: DEMONSTRACOES_FINANCEIRAS` no envio, ou peça o item pelo tipo numa solicitação.
+  **30 dos 31 são reconhecidos sozinhos.** A exceção é `DEMONSTRACOES_FINANCEIRAS`: balanço e DRE têm leitura própria, mas a classificação automática não os emite. Mande `typeHint: DEMONSTRACOES_FINANCEIRAS` no envio, ou peça o item pelo tipo numa solicitação.
 </Note>
 
 ## Pessoa jurídica
@@ -37,7 +37,11 @@ lang: nao-tecnica
 | `CADIN_ESTADUAL` | Mesmo cadastro, no âmbito do estado; cada unidade da federação emite o seu | 30 dias |
 | `CERTIDAO_QSA` | Lista de sócios e participações na base da Receita, para conferir contra o contrato social | 90 dias |
 | `CERTIFICADO_SIMPLES_NACIONAL` | Comprova que a empresa é optante do Simples, o regime que dispensa a ECF | 90 dias |
+| `PGDAS` | Extrato mensal do Simples Nacional (PGDAS-D): traz a receita bruta dos últimos 12 meses (RBT12) declarada à Receita | 90 dias, contados do fim do período de apuração |
+| `DASN_SIMEI` | Declaração anual do MEI, com a receita bruta do ano declarada à Receita | 517 dias, contados do fim do ano-calendário |
 | `ESOCIAL_PJ` | Recibo de entrega das obrigações trabalhistas; mostra que a empresa declara os empregados que tem | 120 dias |
+| `ALVARA_FUNCIONAMENTO` | Licença da prefeitura para o estabelecimento funcionar no endereço; não é a guia da taxa nem o alvará sanitário | 365 dias, quando o alvará não imprime a validade |
+| `ALVARA_SANITARIO` | Licença da Vigilância Sanitária para o estabelecimento funcionar; não é o alvará de funcionamento da prefeitura | 365 dias, quando o alvará não imprime a validade |
 
 ## Pessoa física
 
@@ -56,6 +60,7 @@ lang: nao-tecnica
 | Tipo | O que é | Vigência padrão |
 | --- | --- | --- |
 | `EXTRATO_BANCARIO` | Movimentação da conta: comprova a titularidade da conta de desembolso e mostra entradas, saídas e gasto de risco | 90 dias |
+| `CERTIDAO_CGU` | Certidão negativa correcional da Controladoria-Geral da União: diz se a empresa ou a pessoa tem sanção no CEIS, CNEP ou CEPIM | 30 dias |
 
 ## Tipos de controle
 
@@ -100,6 +105,7 @@ Alguns tipos têm subtipo, e o subtipo importa para a decisão.
 | `DOC_IDENTIDADE` | `documentKind` | `RG`, `CNH`, `RNE`, `PASSAPORTE` |
 | `COMPROVANTE_RENDA` | `kind` | `HOLERITE`, `INFORME_RENDIMENTOS`, `PRO_LABORE`, `DECORE`, `EXTRATO_INSS`, `OUTRO` |
 | `CERTIDAO_JUNTA` | `certificateType` | `SIMPLIFICADA`, `ESPECIFICA`, `INTEIRO_TEOR` |
+| `CERTIDAO_CGU` | `variant` | `ENTES_PRIVADOS`, `AGENTES_PUBLICOS`, `CONSULTA` |
 
 ## Formatos de arquivo
 

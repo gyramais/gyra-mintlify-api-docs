@@ -85,7 +85,7 @@ Cada campo livre precisa de `key`, `label`, `type` e `required`. Aceita ainda `h
 
 ### Ligar a pergunta a um campo conhecido
 
-Com `prefillFrom`, a pergunta livre passa a chegar sugerida com um dado que a plataforma já conhece da pessoa ou da empresa (de documento validado, bureau ou cadastro). A pessoa confere em vez de digitar. Em campo `BOOLEAN` a ligação é ignorada.
+Com `prefillFrom`, a pergunta livre passa a chegar sugerida com um dado que a plataforma já conhece da pessoa ou da empresa (de documento validado, bureau ou cadastro). A pessoa confere em vez de digitar. Em campo `BOOLEAN` ou de arquivo, a ligação é ignorada.
 
 | Grupo | Valores aceitos |
 | --- | --- |
@@ -114,9 +114,9 @@ Com `allowPartners: true`, o destinatário pode acrescentar sócios ao formulár
 
 ## Avalistas terceiros
 
-Com `allowGuarantors: true` (padrão: `false`), o destinatário pode informar **avalistas terceiros**: pessoas físicas de fora do quadro societário que garantem a operação. Para cada avalista, o formulário pede nome, CPF, e-mail, celular com DDD e estado civil. CPF inválido, CNPJ no lugar do CPF e avalista repetido são recusados, com o erro preso ao campo. O formulário aceita até 20 avalistas.
+Com `allowGuarantors: true` (padrão: `false`), o destinatário pode informar **avalistas terceiros**: pessoas físicas de fora do quadro societário que garantem a operação. Para cada avalista, o formulário exige nome, CPF, e-mail, celular com DDD e estado civil, e também o regime de bens de quem é casado ou vive em união estável. CPF inválido, CNPJ no lugar do CPF, avalista repetido e pessoa que já é sócia da empresa são recusados, com o erro preso ao campo. O formulário aceita até 20 avalistas.
 
-O avalista informado entra na proposta como avalista, com o contato guardado para receber o contrato. Na esteira, a etapa [Vínculos](/esteiras/etapas#vínculos) pode analisá-lo pelo nível de vínculo **Avalistas terceiros** (`GUARANTOR`).
+O avalista informado entra na proposta como avalista, com o contato guardado para receber os pedidos de documento e o contrato. Na esteira, a etapa [Vínculos](/esteiras/etapas#vínculos) pode analisá-lo pelo nível de vínculo **Avalistas terceiros** (`GUARANTOR`).
 
 ## Para onde vai a resposta
 
