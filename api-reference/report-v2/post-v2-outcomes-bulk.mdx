@@ -8,7 +8,7 @@ audience: integrador
 lang: tecnica
 ---
 
-O resultado é o que aconteceu com uma análise que você aprovou: fechou e está em dia, fechou e atrasou, ou não fechou. Esta rota grava esses fatos em lote.
+O resultado é o que aconteceu com uma análise que você aprovou: fechou e está em dia, fechou e atrasou, ou não operou. Esta rota grava esses fatos em lote.
 
 <Info>
   **Resumo:** `POST /v2/outcomes/bulk` recebe uma lista. Cada linha casa, fica ambígua (com os candidatos), não acha decisão ou é inválida. A plataforma nunca escolhe sozinha no caso ambíguo, e uma linha com problema não impede as outras.
@@ -37,7 +37,7 @@ POST /v2/outcomes/bulk
 | Campo | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `items` | `array` | sim | Linhas do lote. A ordem da resposta segue a ordem daqui. |
-| `items[].kind` | `string` | sim | `ON_TIME` (em dia), `LATE` (atrasou) ou `NOT_OPERATED` (não fechou). |
+| `items[].kind` | `string` | sim | `ON_TIME` (em dia), `LATE` (atrasou) ou `NOT_OPERATED` (não operou). |
 | `items[].at` | `string` | sim | Data do fato, `AAAA-MM-DD`. É o dia em que aconteceu, não o dia do envio. |
 | `items[].externalId` | `string` | âncora | O identificador que você mandou em `POST /v2/report`. |
 | `items[].reportId` | `string` | âncora | ID do relatório. |
@@ -72,7 +72,7 @@ Estes nomes são usados pela própria plataforma (tela de resultados e agente). 
 |---|---|---|
 | `ON_TIME` | Fechou e está em dia. | Sim. |
 | `LATE` | Fechou e atrasou. | Sim. |
-| `NOT_OPERATED` | Não fechou. | Não. Conta só no funil de decisões. Não é inadimplência. |
+| `NOT_OPERATED` | Não operou. | Não. Conta só no funil de decisões. Não é inadimplência. |
 
 Não existe operação para marcar todas as análises em dia. Cada `ON_TIME` vale para a linha que você enviou.
 
@@ -205,7 +205,7 @@ O lote de duas linhas mostrado acima volta com a primeira casada e a segunda amb
 
 Não existe rota para editar um evento já gravado. Corrigir é gravar um evento novo, na mesma âncora. A data `at` é o dia em que o fato aconteceu.
 
-O evento anterior permanece no histórico. A resposta que vale é a do evento mais recente, e cada evento sobe a revisão da decisão em 1. Corrigir um "não fechou" para `ON_TIME` ou `LATE` devolve a decisão ao resultado de pagamento. Corrigir para `NOT_OPERATED` tira a decisão desse resultado e deixa o fato só no funil.
+O evento anterior permanece no histórico. A resposta que vale é a do evento mais recente, e cada evento sobe a revisão da decisão em 1. Corrigir um "não operou" para `ON_TIME` ou `LATE` devolve a decisão ao resultado de pagamento. Corrigir para `NOT_OPERATED` tira a decisão desse resultado e deixa o fato só no funil.
 
 Mandar a resposta que já é a vigente (mesmo `kind`, mesmo detalhe de atraso, mesma data `at`) não grava outro evento. A chamada volta `MATCHED` com o mesmo `outcomeId` e a revisão atual. É isso que torna seguro repetir um pedido que falhou no meio: repetido duas vezes, ele grava um evento só.
 
