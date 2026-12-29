@@ -103,7 +103,7 @@ with open("contrato-social.pdf", "rb") as arquivo:
 
 ### Três coisas para acertar de primeira
 
-**Você não diz que documento é.** A plataforma reconhece entre [25 tipos](/onboarding/tipos-de-documento). O `expectedType` não força nada: ele diz o que você **pediu**, e a plataforma confronta com o que leu. É o campo que pega o arquivo legítimo enviado no lugar errado.
+**Você não diz que documento é.** A plataforma reconhece entre [31 tipos](/onboarding/tipos-de-documento). O `expectedType` não força nada: ele diz o que você **pediu**, e a plataforma confronta com o que leu. É o campo que pega o arquivo legítimo enviado no lugar errado.
 
 **Leia `assessment.effectiveVerdict`, não `assessment.verdict`.** O primeiro é o veredito que vale hoje; o segundo é o parecer da IA, que nunca é reescrito quando um operador discorda.
 
@@ -269,7 +269,7 @@ function conferir(req, segredo) {
 
 <CardGroup cols={2}>
   <Card title="Formatos de retorno" icon="table-list" href="/api-reference/onboarding/formatos-de-retorno">
-    Os campos de cada um dos 25 tipos documentais.
+    Os campos de cada um dos 31 tipos documentais.
   </Card>
   <Card title="Eventos de webhook" icon="bolt-lightning" href="/api-reference/onboarding/eventos-de-webhook">
     Os 29 eventos, com payload.
